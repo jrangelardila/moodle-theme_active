@@ -18,8 +18,9 @@
  * Drawer-based layout for theme_active.
  *
  * Extends Boost's drawers layout and injects the footer template context
- * so that the overridden footer.mustache can render social links, app
- * buttons and site information from theme settings.
+ * so that the theme footer (theme_active/footer) can render social links, app
+ * buttons and site information from theme settings. Boost's own footer
+ * (theme_boost/footer) is printed after it, unchanged.
  *
  * @package     theme_active
  * @copyright   2024 Jhon Rangel <jrangelardila@gmail.com>
