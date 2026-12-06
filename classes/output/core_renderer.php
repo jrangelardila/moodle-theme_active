@@ -77,6 +77,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
         return $output;
     }
 
+    /**
+     * Page header of the theme (template core/full_header of theme_active).
+     *
+     * @return string HTML of the header.
+     */
     public function full_header() {
         $pagetype = $this->page->pagetype;
         $homepage = get_home_page();

@@ -64,9 +64,11 @@
 // makes the password field shorter than the username field. Here it is placed inside the field
 // so both inputs have the same width.
 //
-// The selectors repeat .small-screens-only.input-group:not(.has-validation) on purpose:
-// it is the specificity core uses to hide the button on large screens.
+// It covers both values of the site setting loginpasswordtoggle: "Enabled" (no .small-screens-only class)
+// and "Small screens only". The second selector repeats .small-screens-only.input-group:not(.has-validation)
+// on purpose: it is the specificity core uses to hide the button on large screens.
 .pagelayout-login {
+    .toggle-sensitive-wrapper.input-group:not(.has-validation),
     .toggle-sensitive-wrapper.small-screens-only.input-group:not(.has-validation) {
         position: relative;
         display: block;

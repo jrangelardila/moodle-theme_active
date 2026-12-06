@@ -26,6 +26,7 @@ defined('MOODLE_INTERNAL') || die();
  * fix, so the page showed data-bs-theme="auto" and was hard to read on dark systems.
  *
  * @package    theme_active
+ * @copyright  2026 Jhon Rangel <jrangelardila@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class core_renderer_maintenance extends \core\output\core_renderer_maintenance {

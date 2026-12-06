@@ -32,6 +32,7 @@ defined('MOODLE_INTERNAL') || die();
  * also sends "auto": it is changed to "light" so new accounts start in light mode.
  *
  * @package    theme_active
+ * @copyright  2026 Jhon Rangel <jrangelardila@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 trait forces_light_mode {
