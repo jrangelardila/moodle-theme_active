@@ -39,16 +39,26 @@ foreach (['facebook', 'twitter', 'instagram', 'linkedin', 'youtube', 'tiktok'] a
 $name = 'theme_active/moodleapp_android_url';
 $title = get_string('moodleapp_android_url', 'theme_active');
 $description = get_string('moodleapp_android_url_desc', 'theme_active');
-$setting = new admin_setting_configtext($name, $title, $description,
-    'https://play.google.com/store/apps/details?id=com.moodle.moodlemobile&pcampaignid=web_share', PARAM_URL);
+$setting = new admin_setting_configtext(
+    $name,
+    $title,
+    $description,
+    'https://play.google.com/store/apps/details?id=com.moodle.moodlemobile&pcampaignid=web_share',
+    PARAM_URL
+);
 $page->add($setting);
 
 // Moodle app — iOS.
 $name = 'theme_active/moodleapp_ios_url';
 $title = get_string('moodleapp_ios_url', 'theme_active');
 $description = get_string('moodleapp_ios_url_desc', 'theme_active');
-$setting = new admin_setting_configtext($name, $title, $description,
-    'https://apps.apple.com/bo/app/moodle/id633359593', PARAM_URL);
+$setting = new admin_setting_configtext(
+    $name,
+    $title,
+    $description,
+    'https://apps.apple.com/bo/app/moodle/id633359593',
+    PARAM_URL
+);
 $page->add($setting);
 
 $settings->add($page);

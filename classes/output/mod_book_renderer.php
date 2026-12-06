@@ -33,7 +33,6 @@ use mod_book\output\main_action_menu;
  * Overridden mod_book renderer for theme_active.
  */
 class mod_book_renderer extends \mod_book\output\renderer {
-
     /**
      * Render the main action menu with enriched chapter navigation data.
      *
@@ -47,10 +46,10 @@ class mod_book_renderer extends \mod_book\output\renderer {
             return parent::render_main_action_menu($actionmenu);
         }
 
-        // Get base data
+        // Get base data.
         $data = $actionmenu->export_for_template($this);
 
-        // Load book and chapter info from the current page context
+        // Load book and chapter info from the current page context.
         try {
             $cm = $this->page->cm;
         } catch (\Throwable $e) {
@@ -62,13 +61,13 @@ class mod_book_renderer extends \mod_book\output\renderer {
             return parent::render_main_action_menu($actionmenu);
         }
 
-        // Get chapterid from the page URL
+        // Get chapterid from the page URL.
         $chapterid = $this->page->url->get_param('chapterid');
         if (empty($chapterid)) {
             $chapterid = optional_param('chapterid', 0, PARAM_INT);
         }
 
-        // Load all chapters
+        // Load all chapters.
         require_once($CFG->dirroot . '/mod/book/locallib.php');
         $chapters = book_preload_chapters($book);
 
@@ -78,7 +77,7 @@ class mod_book_renderer extends \mod_book\output\renderer {
 
         $viewhidden = has_capability('mod/book:viewhiddenchapters', \context_module::instance($cm->id));
 
-        // Build ordered list of visible chapters with parent grouping
+        // Build ordered list of visible chapters with parent grouping.
         $visiblechapters = [];
         foreach ($chapters as $ch) {
             if (!$ch->hidden || $viewhidden) {
@@ -86,7 +85,7 @@ class mod_book_renderer extends \mod_book\output\renderer {
             }
         }
 
-        // Find current chapter position
+        // Find current chapter position.
         $currentpos = -1;
         $currentchapter = null;
         foreach ($visiblechapters as $idx => $ch) {
@@ -104,7 +103,7 @@ class mod_book_renderer extends \mod_book\output\renderer {
         $totalchapters = count($visiblechapters);
         $progresspercent = ($totalchapters > 0) ? round(($currentpos + 1) / $totalchapters * 100) : 0;
 
-        // Build
+        // Build.
         $toc = [];
         foreach ($visiblechapters as $idx => $ch) {
             $iscurrent = ($ch->id == $chapterid);
@@ -124,21 +123,21 @@ class mod_book_renderer extends \mod_book\output\renderer {
             ];
         }
 
-        // Enrich previous data
+        // Enrich previous data.
         if (!empty($data['previous']) && $currentpos > 0) {
             $prevch = $visiblechapters[$currentpos - 1];
             $data['previous']['chaptername'] = format_string($prevch->title);
             $data['previous']['issubchapter'] = !empty($prevch->subchapter);
         }
 
-        // Enrich next data
+        // Enrich next data.
         if (!empty($data['next']) && $currentpos < $totalchapters - 1) {
             $nextch = $visiblechapters[$currentpos + 1];
             $data['next']['chaptername'] = format_string($nextch->title);
             $data['next']['issubchapter'] = !empty($nextch->subchapter);
         }
 
-        // Add positional
+        // Add positional.
         $data['currenttitle'] = format_string($currentchapter->title);
         $data['currentissubchapter'] = !empty($currentchapter->subchapter);
         $data['position'] = $currentpos + 1;

@@ -29,14 +29,24 @@ defined('MOODLE_INTERNAL') || die();
 $page = new admin_settingpage('theme_active_advanced', get_string('advancedsettings', 'theme_active'));
 
 // Raw initial SCSS: variables applied before the theme is compiled.
-$setting = new admin_setting_scsscode('theme_active/scsspre',
-    get_string('rawscsspre', 'theme_active'), get_string('rawscsspre_desc', 'theme_active'), '', PARAM_RAW);
+$setting = new admin_setting_scsscode(
+    'theme_active/scsspre',
+    get_string('rawscsspre', 'theme_active'),
+    get_string('rawscsspre_desc', 'theme_active'),
+    '',
+    PARAM_RAW
+);
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 
 // Raw SCSS: rules added at the end of the theme CSS.
-$setting = new admin_setting_scsscode('theme_active/scss',
-    get_string('rawscss', 'theme_active'), get_string('rawscss_desc', 'theme_active'), '', PARAM_RAW);
+$setting = new admin_setting_scsscode(
+    'theme_active/scss',
+    get_string('rawscss', 'theme_active'),
+    get_string('rawscss_desc', 'theme_active'),
+    '',
+    PARAM_RAW
+);
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 

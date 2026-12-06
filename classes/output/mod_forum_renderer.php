@@ -37,7 +37,6 @@ require_once($CFG->dirroot . '/mod/forum/renderer.php');
  * Renders the previous/next discussion links with the theme template.
  */
 class mod_forum_renderer extends \mod_forum_renderer {
-
     /**
      * Returns enhanced prev/next discussion navigation.
      *
@@ -69,7 +68,7 @@ class mod_forum_renderer extends \mod_forum_renderer {
             ];
         }
 
-        // Add forum back-link from current page context
+        // Add forum back-link from current page context.
         try {
             $cm = $this->page->cm;
             if ($cm) {

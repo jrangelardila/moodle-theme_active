@@ -22,9 +22,6 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
-
 /**
  * Serve theme_active stored files.
  *
@@ -147,7 +144,7 @@ function theme_active_get_pre_scss($theme) {
         if (empty($value)) {
             continue;
         }
-        array_map(function($target) use (&$scss, $value) {
+        array_map(function ($target) use (&$scss, $value) {
             $scss .= '$' . $target . ': ' . $value . ";\n";
         }, (array) $targets);
     }
@@ -164,7 +161,7 @@ function theme_active_get_pre_scss($theme) {
         }
     }
 
-    // Widen the default content
+    // Widen the default content.
     $contentwidth = $theme->settings->contentwidth ?? 100;
     $scss .= '$course-content-maxwidth: ' . $contentwidth . '%;' . "\n";
     $scss .= '$drawer-bg-color: mix($secondary, #fff, 10%);' . "\n";
@@ -221,12 +218,12 @@ function theme_active_get_footer_context(): array {
 
     // Social networks with Font Awesome icon class and brand colour.
     $networks = [
-        'facebook'  => ['icon' => 'fa-facebook-f',  'color' => '#1877F2'],
-        'twitter'   => ['icon' => 'fa-twitter',      'color' => '#1DA1F2'],
-        'instagram' => ['icon' => 'fa-instagram',    'color' => '#E4405F'],
-        'linkedin'  => ['icon' => 'fa-linkedin-in',  'color' => '#0A66C2'],
-        'youtube'   => ['icon' => 'fa-youtube',      'color' => '#FF0000'],
-        'tiktok'    => ['icon' => 'fa-tiktok',       'color' => '#010101'],
+        'facebook'  => ['icon' => 'fa-facebook-f', 'color' => '#1877F2'],
+        'twitter'   => ['icon' => 'fa-twitter', 'color' => '#1DA1F2'],
+        'instagram' => ['icon' => 'fa-instagram', 'color' => '#E4405F'],
+        'linkedin'  => ['icon' => 'fa-linkedin-in', 'color' => '#0A66C2'],
+        'youtube'   => ['icon' => 'fa-youtube', 'color' => '#FF0000'],
+        'tiktok'    => ['icon' => 'fa-tiktok', 'color' => '#010101'],
     ];
 
     $sociallinks = [];
@@ -298,6 +295,78 @@ function theme_active_get_footer_context(): array {
 }
 
 /**
+ * Does the course progress hide the activities that the student cannot see on the course page?
+ *
+ * Setting theme_active/progresshidehidden. When it has not been saved yet (code deployed, upgrade
+ * pending) its default applies: yes.
+ *
+ * @return bool
+ */
+function theme_active_progress_hides_hidden(): bool {
+    $value = get_config('theme_active', 'progresshidehidden');
+    return $value === false || !empty($value);
+}
+
+/**
+ * Activities with completion that count for a user's course progress.
+ *
+ * Shared by the course progress page, the header bar and the course cards, so that the three show
+ * the same activities and the same percentage.
+ *
+ * - Setting theme_active/progresshidehidden enabled (default): only the activities that the user can
+ *   see on the course page, with the same rules as core (completion_info::get_user_activities_with_completion(),
+ *   which is not available in every Moodle 5.0 and 5.1 release): hidden by an access restriction, hidden
+ *   section, not shown on the course page (stealth) and group or grouping restrictions are left out.
+ *   Activities shown greyed out with their restriction are kept.
+ * - Setting disabled: every activity with completion except the hidden ones (visible = 0).
+ *
+ * @param stdClass $course Course record.
+ * @param int $userid User whose progress is computed.
+ * @return cm_info[] Keyed by course module id, in course order.
+ */
+function theme_active_get_progress_activities(stdClass $course, int $userid): array {
+    global $CFG;
+    require_once($CFG->libdir . '/completionlib.php');
+
+    $completion = new \completion_info($course);
+    // The visibility of each activity depends on the user: use the user's own modinfo.
+    $modinfo = get_fast_modinfo($course, $userid);
+    $hidehidden = theme_active_progress_hides_hidden();
+
+    $activities = [];
+    foreach (array_keys($completion->get_activities()) as $cmid) {
+        $cm = $modinfo->get_cm($cmid);
+        if (!$cm->visible) {
+            continue;
+        }
+        if ($hidehidden) {
+            if (!$cm->is_visible_on_course_page()) {
+                continue;
+            }
+            // Group and grouping restrictions that leave the user out (same check as core).
+            $info = new \core_availability\info_module($cm);
+            if (!$info->filter_user_list([$userid => (object) ['id' => $userid]])) {
+                continue;
+            }
+        }
+        $activities[$cmid] = $cm;
+    }
+    return $activities;
+}
+
+/**
+ * Purge the cached course progress of every user.
+ *
+ * Callback of the setting theme_active/progresshidehidden: the cache key does not include the setting.
+ *
+ * @param string $name Full name of the setting that changed (not used).
+ * @return void
+ */
+function theme_active_purge_course_progress_cache(string $name = ''): void {
+    \cache::make('theme_active', 'courseprogress')->purge();
+}
+
+/**
  * Completion progress of a user in a course, shared by the header bar and the course cards.
  *
  * The result is cached per user and course. The key includes the course cacherev, so adding
@@ -326,22 +395,33 @@ function theme_active_get_user_course_progress(stdClass $course, int $userid): ?
     $progress = null;
     $completion = new \completion_info($course);
     if ($completion->is_enabled() && $completion->is_tracked_user($userid)) {
-        $activities = $completion->get_activities();
+        // Same activities as the course progress page (see theme_active_get_progress_activities()).
+        $activities = theme_active_get_progress_activities($course, $userid);
         $total = count($activities);
         if ($total > 0) {
             $completed = 0;
             foreach ($activities as $activity) {
                 $data = $completion->get_data($activity, true, $userid);
-                if ($data->completionstate == COMPLETION_COMPLETE
-                    || $data->completionstate == COMPLETION_COMPLETE_PASS) {
+                if (
+                    $data->completionstate == COMPLETION_COMPLETE
+                    || $data->completionstate == COMPLETION_COMPLETE_PASS
+                ) {
                     $completed++;
                 }
             }
+            $percent = (int) floor(($completed / $total) * 100);
+            // As core does, a completed course is 100% even if some listed activity is not complete.
+            if (theme_active_progress_hides_hidden() && $completion->is_course_complete($userid)) {
+                $percent = 100;
+            }
             $progress = [
-                'percent'   => (int) floor(($completed / $total) * 100),
+                'percent'   => $percent,
                 'completed' => $completed,
                 'total'     => $total,
             ];
+        } else if (theme_active_progress_hides_hidden() && $completion->is_course_complete($userid)) {
+            // As core does, a completed course is 100% even when no activity is counted.
+            $progress = ['percent' => 100, 'completed' => 0, 'total' => 0];
         }
     }
 
@@ -712,17 +792,17 @@ function theme_active_build_course_index(int $courseid, \moodle_page $page): str
     $format = course_get_format($courseid);
     $course = $format->get_course();
 
-    // Completion info
+    // Completion info.
     $completioninfo = new \completion_info($course);
     $trackcompletion = $completioninfo->is_enabled() && isloggedin() && !isguestuser();
 
-    // Determine the currently active cm
+    // Determine the currently active cm.
     $activecmid = 0;
     if ($page->cm) {
         $activecmid = (int) $page->cm->id;
     }
 
-    // Determine active section
+    // Determine active section.
     $activesection = 0;
     if ($page->cm) {
         $activesection = (int) $page->cm->sectionnum;
@@ -734,7 +814,7 @@ function theme_active_build_course_index(int $courseid, \moodle_page $page): str
 
     $allcmids = [];
 
-    // Build sections array
+    // Build sections array.
     $sections = [];
     $sectioninfos = $modinfo->get_section_info_all();
 
@@ -792,11 +872,13 @@ function theme_active_build_course_index(int $courseid, \moodle_page $page): str
                 $completionstate = 'none';
                 if ($trackcompletion && $cm->completion != COMPLETION_TRACKING_NONE && $cm->uservisible) {
                     $cdata = $completioninfo->get_data($cm, true, $USER->id);
-                    if ($cdata->completionstate == COMPLETION_COMPLETE
-                        || $cdata->completionstate == COMPLETION_COMPLETE_PASS) {
+                    if (
+                        $cdata->completionstate == COMPLETION_COMPLETE
+                        || $cdata->completionstate == COMPLETION_COMPLETE_PASS
+                    ) {
                         $completionstate = 'complete';
                         $sectiondata['sectioncompleted']++;
-                    } elseif ($cdata->completionstate == COMPLETION_COMPLETE_FAIL) {
+                    } else if ($cdata->completionstate == COMPLETION_COMPLETE_FAIL) {
                         $completionstate = 'fail';
                     } else {
                         $completionstate = 'incomplete';
@@ -831,7 +913,7 @@ function theme_active_build_course_index(int $courseid, \moodle_page $page): str
         $sectiondata['hascms'] = !empty($sectiondata['cms']);
         $sectiondata['expanded'] = ($activesection === (int) $section->section && $activesection > 0);
 
-        // Section progress
+        // Section progress.
         if ($sectiondata['sectiontotal'] > 0) {
             $sectiondata['sectionpercent'] = (int) round(
                 ($sectiondata['sectioncompleted'] / $sectiondata['sectiontotal']) * 100

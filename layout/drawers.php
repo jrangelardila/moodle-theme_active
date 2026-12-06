@@ -171,13 +171,13 @@ $templatecontext = [
     'coursetopaddblockbutton' => $coursetopaddblockbutton,
 ];
 
-// inject footer data into the context
+// Inject footer data into the context.
 $templatecontext = array_merge($templatecontext, theme_active_get_footer_context());
 
-// inject course completion progress for students
+// Inject course completion progress for students.
 $templatecontext = array_merge($templatecontext, theme_active_get_course_progress_context());
 
-// inject custom activity navigation
+// Inject custom activity navigation.
 $templatecontext['tal_activity_nav'] = theme_active_get_activity_navigation($PAGE, $OUTPUT);
 
 echo $OUTPUT->render_from_template('theme_boost/drawers', $templatecontext);

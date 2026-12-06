@@ -41,7 +41,6 @@ require_once($CFG->dirroot . '/theme/active/lib.php');
  * Overridden myprofile renderer that shows enrolled courses as cards.
  */
 class renderer extends \core_user\output\myprofile\renderer {
-
     /**
      * Render a category, replacing the coursedetails node content with cards.
      *
@@ -106,13 +105,13 @@ class renderer extends \core_user\output\myprofile\renderer {
             }
         }
 
-        // always show visible courses
+        // Always show visible courses.
         $cardshtml = html_writer::start_tag('div', ['class' => 'tal-course-grid row']);
         foreach ($visiblecourses as $mycourse) {
             $cardshtml .= $this->render_profile_course_card($mycourse);
         }
 
-        // Show hidden courses only when showallcourses is active
+        // Show hidden courses only when showallcourses is active.
         if ($showallcourses && !empty($hiddencourses)) {
             foreach ($hiddencourses as $mycourse) {
                 $cardshtml .= $this->render_profile_course_card($mycourse);
@@ -120,27 +119,29 @@ class renderer extends \core_user\output\myprofile\renderer {
         }
         $cardshtml .= html_writer::end_tag('div');
 
-        // Toggle button: show/hide hidden courses
+        // Toggle button: show/hide hidden courses.
         $viewmore = '';
         if (!empty($hiddencourses)) {
             if (!$showallcourses) {
                 $url = new moodle_url('/user/profile.php', ['id' => $userid, 'showallcourses' => 1]);
                 $label = get_string('showallcourses', 'theme_active', count($hiddencourses));
-                $viewmore = html_writer::tag('div',
+                $viewmore = html_writer::tag(
+                    'div',
                     html_writer::link($url, $label, ['class' => 'btn btn-outline-secondary btn-sm mt-2']),
                     ['class' => 'text-center mb-3']
                 );
             } else {
                 $url = new moodle_url('/user/profile.php', ['id' => $userid]);
                 $label = get_string('showvisibleonly', 'theme_active');
-                $viewmore = html_writer::tag('div',
+                $viewmore = html_writer::tag(
+                    'div',
                     html_writer::link($url, $label, ['class' => 'btn btn-outline-secondary btn-sm mt-2']),
                     ['class' => 'text-center mb-3']
                 );
             }
         }
 
-        // Render other nodes in this category
+        // Render other nodes in this category.
         $othernodes = '';
         foreach ($category->nodes as $node) {
             if ($node->name !== 'courseprofiles') {
@@ -192,7 +193,7 @@ class renderer extends \core_user\output\myprofile\renderer {
         ]);
         $dimmed = $course->visible ? '' : ' dimmed';
 
-        // Course image
+        // Course image.
         $imagehtml = '';
         $imgurl = theme_active_get_course_image_url((int) $course->id);
         if ($imgurl !== '') {
@@ -201,7 +202,8 @@ class renderer extends \core_user\output\myprofile\renderer {
                 'alt' => '',
                 'class' => 'tal-course-img',
             ]);
-            $imagehtml = html_writer::link($courseurl,
+            $imagehtml = html_writer::link(
+                $courseurl,
                 html_writer::tag('div', $imginner, ['class' => 'tal-course-img-wrap'])
             );
         }
@@ -209,15 +211,21 @@ class renderer extends \core_user\output\myprofile\renderer {
             $shortlabel = format_string($courseel->shortname);
             $placeholderinner = html_writer::tag('i', '', ['class' => 'fa fa-graduation-cap fa-3x mb-2'])
                 . html_writer::tag('span', $shortlabel, ['class' => 'tal-placeholder-shortname']);
-            $imagehtml = html_writer::link($courseurl,
-                html_writer::tag('div',
-                    html_writer::tag('div', $placeholderinner,
-                        ['class' => 'tal-course-img-placeholder d-flex flex-column align-items-center justify-content-center']),
-                    ['class' => 'tal-course-img-wrap'])
+            $imagehtml = html_writer::link(
+                $courseurl,
+                html_writer::tag(
+                    'div',
+                    html_writer::tag(
+                        'div',
+                        $placeholderinner,
+                        ['class' => 'tal-course-img-placeholder d-flex flex-column align-items-center justify-content-center']
+                    ),
+                    ['class' => 'tal-course-img-wrap']
+                )
             );
         }
 
-        // Summary
+        // Summary.
         $summaryhtml = '';
         if ($courseel->has_summary()) {
             $plain = strip_tags($courseel->summary);
@@ -227,13 +235,17 @@ class renderer extends \core_user\output\myprofile\renderer {
             $summaryhtml = html_writer::tag('p', $plain, ['class' => 'card-text tal-course-summary small text-muted']);
         }
 
-        // Shortname badge
-        $shortnamehtml = html_writer::tag('span', format_string($courseel->shortname),
-            ['class' => 'badge badge-light tal-course-shortname']);
+        // Shortname badge.
+        $shortnamehtml = html_writer::tag(
+            'span',
+            format_string($courseel->shortname),
+            ['class' => 'badge badge-light tal-course-shortname']
+        );
 
-        // Card assembly
+        // Card assembly.
         $cardbody = html_writer::start_tag('div', ['class' => 'card-body d-flex flex-column']);
-        $cardbody .= html_writer::tag('h5',
+        $cardbody .= html_writer::tag(
+            'h5',
             html_writer::link($courseurl, $coursename, ['class' => 'stretched-link tal-course-title' . $dimmed]),
             ['class' => 'card-title']
         );
@@ -244,10 +256,11 @@ class renderer extends \core_user\output\myprofile\renderer {
         }
         $cardbody .= html_writer::end_tag('div');
 
-        // Hidden course badge
+        // Hidden course badge.
         $hiddenbadge = '';
         if (!$course->visible) {
-            $hiddenbadge = html_writer::tag('span',
+            $hiddenbadge = html_writer::tag(
+                'span',
                 html_writer::tag('i', '', ['class' => 'fa fa-eye-slash mr-1']) .
                 get_string('coursehidden', 'theme_active'),
                 ['class' => 'badge badge-dark tal-course-hidden-badge']

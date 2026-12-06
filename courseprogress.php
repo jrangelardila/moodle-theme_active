@@ -54,7 +54,9 @@ $PAGE->set_title(get_string('courseprogress', 'theme_active') . ': ' . format_st
 $PAGE->set_heading(format_string($course->fullname));
 
 
-$activities = $completion->get_activities();
+// Same activities as the header bar and the course cards: theme_active_get_progress_activities() applies
+// the setting theme_active/progresshidehidden (hide what the student cannot see on the course page).
+$activities = theme_active_get_progress_activities($course, (int)$USER->id);
 $modinfo = get_fast_modinfo($course);
 $totalactivities = count($activities);
 $completedcount = 0;
@@ -62,10 +64,6 @@ $completedcount = 0;
 $activitylist = [];
 
 foreach ($activities as $cminfo) {
-    if (!$cminfo->visible) {
-        continue;
-    }
-
     $cmdetails = \core_completion\cm_completion_details::get_instance($cminfo, $USER->id);
     $data = $completion->get_data($cminfo, true, $USER->id);
 
@@ -166,6 +164,10 @@ foreach ($activities as $cminfo) {
 }
 
 $percent = $totalactivities > 0 ? (int) floor(($completedcount / $totalactivities) * 100) : 0;
+// As core does (and as the header bar and the course cards), a completed course is 100%.
+if (theme_active_progress_hides_hidden() && $completion->is_course_complete($USER->id)) {
+    $percent = 100;
+}
 
 $sections = [];
 $sectionmap = [];
@@ -222,7 +224,10 @@ foreach ($teachers as $teacher) {
     $teacherlist[] = [
         'fullname' => format_string(fullname($teacher)),
         'email' => ($canseeallemails
-            || in_array((int)$teacher->maildisplay, [\core_user::MAILDISPLAY_EVERYONE, \core_user::MAILDISPLAY_COURSE_MEMBERS_ONLY]))
+            || in_array(
+                (int)$teacher->maildisplay,
+                [\core_user::MAILDISPLAY_EVERYONE, \core_user::MAILDISPLAY_COURSE_MEMBERS_ONLY]
+            ))
             ? $teacher->email : '',
         'avatarurl' => $avatarurl,
         'profileurl' => $profileurl,
@@ -240,19 +245,19 @@ $courseurl = (new moodle_url('/course/view.php', ['id' => $courseid]))->out(fals
 $printurl = (new moodle_url('/theme/active/courseprogress.php', ['id' => $courseid, 'print' => 1]))->out(false);
 
 $templatecontext = [
-    // Course info
+    // Course info.
     'coursename' => format_string($course->fullname),
     'courseshortname' => format_string($course->shortname),
     'courseurl' => $courseurl,
     'hascourseimage' => !empty($courseimageurl),
     'courseimageurl' => $courseimageurl,
 
-    // Student info
+    // Student info.
     'studentname' => format_string(fullname($USER)),
     'studentavatarurl' => $studentavatarurl,
     'reportdate' => userdate(time(), get_string('strftimedaydatetime', 'langconfig')),
 
-    // Progress
+    // Progress.
     'progresspercent' => $percent,
     'progresscount' => $completedcount,
     'progresstotal' => $totalactivities,
@@ -262,19 +267,19 @@ $templatecontext = [
     ]),
     'iscomplete' => ($percent >= 100),
 
-    // Sections with activities
+    // Sections with activities.
     'hassections' => !empty($sections),
     'sections' => $sections,
 
-    // Teachers
+    // Teachers.
     'hasteachers' => !empty($teacherlist),
     'teachers' => $teacherlist,
 
-    // Print
+    // Print.
     'isprint' => $print,
     'printurl' => $printurl,
 
-    // Labels
+    // Labels.
     'lbl_courseprogress' => get_string('courseprogress', 'theme_active'),
     'lbl_backtocourse' => get_string('backtocourse', 'theme_active'),
     'lbl_exportprint' => get_string('exportprint', 'theme_active'),

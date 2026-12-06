@@ -36,7 +36,6 @@ use coursecat_helper;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class course_renderer extends \core_course_renderer {
-
     /** @var array Progress data (id, cacherev, enablecompletion) for the courses in the current list. */
     protected $cardprogressdata = [];
 
@@ -59,8 +58,10 @@ class course_renderer extends \core_course_renderer {
         }
 
         // Force expanded mode so we get images and summaries.
-        if ($chelper->get_show_courses() == self::COURSECAT_SHOW_COURSES_AUTO ||
-                $chelper->get_show_courses() < self::COURSECAT_SHOW_COURSES_EXPANDED) {
+        if (
+            $chelper->get_show_courses() == self::COURSECAT_SHOW_COURSES_AUTO ||
+            $chelper->get_show_courses() < self::COURSECAT_SHOW_COURSES_EXPANDED
+        ) {
             $chelper->set_show_courses(self::COURSECAT_SHOW_COURSES_EXPANDED);
         }
 
@@ -73,7 +74,9 @@ class course_renderer extends \core_course_renderer {
                 $perpage = $chelper->get_courses_display_option('limit', $CFG->coursesperpage);
                 $page    = $chelper->get_courses_display_option('offset', 0) / $perpage;
                 $pagingbar = $this->paging_bar(
-                    $totalcount, $page, $perpage,
+                    $totalcount,
+                    $page,
+                    $perpage,
                     $paginationurl->out(false, ['perpage' => $perpage])
                 );
                 if ($paginationallowall) {
@@ -107,7 +110,7 @@ class course_renderer extends \core_course_renderer {
             $i++;
         }
 
-        $content .= html_writer::end_tag('div'); // .tal-course-grid
+        $content .= html_writer::end_tag('div'); // End of .tal-course-grid.
         $content .= $paginghtml;
 
         return $content;
@@ -133,7 +136,7 @@ class course_renderer extends \core_course_renderer {
         $coursename = $chelper->get_course_formatted_name($course);
         $dimmed     = $course->visible ? '' : ' dimmed';
 
-        // --- Course image ---
+        // Course image.
         global $CFG;
         $imagehtml = '';
         // Cached per course (theme_active_get_course_image_url), so files are not queried for each card.
@@ -144,7 +147,8 @@ class course_renderer extends \core_course_renderer {
                 'alt'   => '',
                 'class' => 'tal-course-img',
             ]);
-            $imagehtml = html_writer::link($courseurl,
+            $imagehtml = html_writer::link(
+                $courseurl,
                 html_writer::tag('div', $imginner, ['class' => 'tal-course-img-wrap'])
             );
         }
@@ -152,15 +156,21 @@ class course_renderer extends \core_course_renderer {
             $shortlabel = format_string($course->shortname);
             $placeholderinner = html_writer::tag('i', '', ['class' => 'fa fa-graduation-cap fa-3x mb-2'])
                 . html_writer::tag('span', $shortlabel, ['class' => 'tal-placeholder-shortname']);
-            $imagehtml = html_writer::link($courseurl,
-                html_writer::tag('div',
-                    html_writer::tag('div', $placeholderinner,
-                        ['class' => 'tal-course-img-placeholder d-flex flex-column align-items-center justify-content-center']),
-                    ['class' => 'tal-course-img-wrap'])
+            $imagehtml = html_writer::link(
+                $courseurl,
+                html_writer::tag(
+                    'div',
+                    html_writer::tag(
+                        'div',
+                        $placeholderinner,
+                        ['class' => 'tal-course-img-placeholder d-flex flex-column align-items-center justify-content-center']
+                    ),
+                    ['class' => 'tal-course-img-wrap']
+                )
             );
         }
 
-        // --- Summary ---
+        // Summary.
         $summaryhtml = '';
         if ($course->has_summary()) {
             $summary = $chelper->get_course_formatted_summary($course, [
@@ -175,11 +185,14 @@ class course_renderer extends \core_course_renderer {
             $summaryhtml = html_writer::tag('p', $plain, ['class' => 'card-text tal-course-summary small text-muted']);
         }
 
-        // --- Shortname ---
-        $shortnamehtml = html_writer::tag('span', format_string($course->shortname),
-            ['class' => 'badge badge-light tal-course-shortname']);
+        // Shortname.
+        $shortnamehtml = html_writer::tag(
+            'span',
+            format_string($course->shortname),
+            ['class' => 'badge badge-light tal-course-shortname']
+        );
 
-        // --- Teachers ---
+        // Teachers.
         $teachershtml = '';
         $teachers = theme_active_get_course_teachers((int) $course->id);
         if (!empty($teachers)) {
@@ -199,9 +212,10 @@ class course_renderer extends \core_course_renderer {
             $teachershtml = html_writer::tag('div', $avatars, ['class' => 'tal-teachers']);
         }
 
-        // Card
+        // Card.
         $cardbody  = html_writer::start_tag('div', ['class' => 'card-body d-flex flex-column']);
-        $cardbody .= html_writer::tag('h5',
+        $cardbody .= html_writer::tag(
+            'h5',
             html_writer::link($courseurl, $coursename, ['class' => 'stretched-link tal-course-title' . $dimmed]),
             ['class' => 'card-title']
         );
@@ -217,7 +231,8 @@ class course_renderer extends \core_course_renderer {
         );
         $cardbody .= html_writer::end_tag('div');
 
-        $card  = html_writer::start_tag('div', ['class' => 'card h-100 tal-course-card position-relative' . ($course->visible ? '' : ' tal-course-dimmed')]);
+        $cardclass = 'card h-100 tal-course-card position-relative' . ($course->visible ? '' : ' tal-course-dimmed');
+        $card  = html_writer::start_tag('div', ['class' => $cardclass]);
         $card .= $imagehtml;
         $card .= $cardbody;
         $card .= html_writer::end_tag('div');

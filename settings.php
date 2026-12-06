@@ -26,9 +26,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
-
-    $settings = new theme_boost_admin_settingspage_tabs('themesettingactive',
-    get_string('configtitle', 'theme_active'), 'theme/active:changesettings');
+    $settings = new theme_boost_admin_settingspage_tabs(
+        'themesettingactive',
+        get_string('configtitle', 'theme_active'),
+        'theme/active:changesettings'
+    );
 
     $page = new admin_settingpage('theme_active_general', get_string('generalsettings', 'theme_active'));
 
@@ -88,6 +90,7 @@ if ($ADMIN->fulltree) {
     require_once(__DIR__ . '/settings/branding.php');
     require_once(__DIR__ . '/settings/login.php');
     require_once(__DIR__ . '/settings/quicklinks.php');
+    require_once(__DIR__ . '/settings/courseprogress.php');
     require_once(__DIR__ . '/settings/footer.php');
     require_once(__DIR__ . '/settings/advanced.php');
 }

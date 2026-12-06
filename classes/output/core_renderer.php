@@ -35,7 +35,6 @@ require_once($CFG->dirroot . '/theme/active/lib.php');
  * into the page header banner.
  */
 class core_renderer extends \theme_boost\output\core_renderer {
-
     // Force light mode for guests and logged-out users. The logic is in a trait because the
     // maintenance page uses a different renderer (core_renderer_maintenance).
     use forces_light_mode;
@@ -91,8 +90,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
         } else if ($homepage == HOMEPAGE_SITE) {
             $homepagetype = 'site-index';
         }
-        if ($this->page->include_region_main_settings_in_header_actions() &&
-                !$this->page->blocks->is_block_present('settings')) {
+        if (
+            $this->page->include_region_main_settings_in_header_actions() &&
+            !$this->page->blocks->is_block_present('settings')
+        ) {
             $this->page->add_header_action(\html_writer::div(
                 $this->region_main_settings_menu(),
                 'd-print-none',
@@ -139,9 +140,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
         // Back to course button on the calendar view inside a course.
         global $COURSE;
         $header->hasbacktocourse = false;
-        if ($this->page->pagetype === 'calendar-view'
+        if (
+            $this->page->pagetype === 'calendar-view'
             && !empty($COURSE->id)
-            && $COURSE->id != SITEID) {
+            && $COURSE->id != SITEID
+        ) {
             $header->hasbacktocourse = true;
             $header->backtocourseurl = (new \moodle_url('/course/view.php', [
                 'id' => $COURSE->id,

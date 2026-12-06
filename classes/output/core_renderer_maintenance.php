@@ -16,8 +16,6 @@
 
 namespace theme_active\output;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Renderer used by Moodle while the site is in maintenance mode.
  *
@@ -30,6 +28,5 @@ defined('MOODLE_INTERNAL') || die();
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class core_renderer_maintenance extends \core\output\core_renderer_maintenance {
-
     use forces_light_mode;
 }

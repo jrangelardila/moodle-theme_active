@@ -35,7 +35,6 @@ $page->add(new admin_setting_heading(
 $count = 6;
 
 for ($i = 1; $i <= $count; $i++) {
-
     $page->add(new admin_setting_heading(
         "theme_active/quicklink{$i}_heading",
         get_string('quicklink_number', 'theme_active', $i),
@@ -56,7 +55,7 @@ for ($i = 1; $i <= $count; $i++) {
     $setting = new admin_setting_configtext($name, $title, $description, '', PARAM_URL);
     $page->add($setting);
 
-    // Icon
+    // Icon.
     $name = "theme_active/quicklink{$i}_icon";
     $title = get_string('quicklink_icon', 'theme_active');
     $description = get_string('quicklink_icon_desc', 'theme_active');

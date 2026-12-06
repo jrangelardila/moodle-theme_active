@@ -16,8 +16,6 @@
 
 namespace theme_active\output;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Forces light mode for guests and logged-out users.
  *
@@ -36,7 +34,6 @@ defined('MOODLE_INTERNAL') || die();
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 trait forces_light_mode {
-
     /**
      * Attributes for the <html> tag, with light mode forced for guests and logged-out users.
      *

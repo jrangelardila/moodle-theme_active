@@ -42,8 +42,14 @@ $page->add($setting);
 $name = 'theme_active/loginimage';
 $title = get_string('loginimage', 'theme_active');
 $description = get_string('loginimage_desc', 'theme_active');
-$setting = new admin_setting_configstoredfile($name, $title, $description, 'loginimage', 0,
-    ['maxfiles' => 1, 'accepted_types' => 'web_image']);
+$setting = new admin_setting_configstoredfile(
+    $name,
+    $title,
+    $description,
+    'loginimage',
+    0,
+    ['maxfiles' => 1, 'accepted_types' => 'web_image']
+);
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 

@@ -25,7 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_active';
-$plugin->release = '0.1.0';
-$plugin->version = 2026112401;
+$plugin->release = '0.1.1';
+$plugin->version = 2026120500;
 $plugin->requires = 2025041400; // Moodle 5.0 or later.
-$plugin->maturity = MATURITY_ALPHA;
+$plugin->supported = [500, 503]; // Moodle 5.0 to 5.3, as in the plugins directory listing.
+$plugin->maturity = MATURITY_STABLE;

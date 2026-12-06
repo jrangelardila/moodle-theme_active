@@ -22,13 +22,15 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+defined('MOODLE_INTERNAL') || die();
+
 require_once(__DIR__ . '/lib.php');
 
 $THEME->name = 'active';
 
-$THEME->parents = array(
+$THEME->parents = [
     'boost',
-);
+];
 
 $THEME->rendererfactory = 'theme_overridden_renderer_factory';
 $THEME->usefallback = true;
@@ -37,156 +39,156 @@ $THEME->haseditswitch = true;
 $THEME->usescourseindex = true;
 $THEME->requiredblocks = '';
 $THEME->addblockposition = BLOCK_ADDBLOCK_POSITION_FLATNAV;
-$THEME->scss = function($theme) {
+$THEME->scss = function ($theme) {
     return theme_active_get_main_scss_content($theme);
 };
 $THEME->extrascsscallback = 'theme_active_get_extra_scss';
 $THEME->prescsscallback = 'theme_active_get_pre_scss';
 
-$THEME->layouts = array(
+$THEME->layouts = [
 
     // Most backwards compatible layout without the blocks.
     // This is the layout used by default.
-    'base' => array(
+    'base' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array(),
-    ),
+        'regions' => [],
+    ],
 
     // Standard layout with blocks, recommended for most pages with general information.
-    'standard' => array(
+    'standard' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // Main course page.
-    'course' => array(
+    'course' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre', 'course-top'),
+        'regions' => ['side-pre', 'course-top'],
         'defaultregion' => 'side-pre',
-        'options' => array('langmenu' => true),
-    ),
+        'options' => ['langmenu' => true],
+    ],
 
-    'coursecategory' => array(
+    'coursecategory' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre', 'course-top'),
+        'regions' => ['side-pre', 'course-top'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // Part of course, typical for modules. Default page layout if $cm specified in require_login().
-    'incourse' => array(
+    'incourse' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre', 'course-top'),
+        'regions' => ['side-pre', 'course-top'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // The site home page.
-    'frontpage' => array(
+    'frontpage' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // Server administration scripts.
-    'admin' => array(
+    'admin' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // My dashboard page.
-    'mydashboard' => array(
+    'mydashboard' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-        'options' => array('langmenu' => true),
-    ),
+        'options' => ['langmenu' => true],
+    ],
 
     // My public page.
-    'mypublic' => array(
+    'mypublic' => [
         'theme' => 'active',
         'file' => 'drawers.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
-    'login' => array(
+    'login' => [
         'theme' => 'active',
         'file' => 'login.php',
-        'regions' => array(),
-        'options' => array('langmenu' => true),
-    ),
+        'regions' => [],
+        'options' => ['langmenu' => true],
+    ],
 
     // Pages that appear in pop-up windows - no navigation, no blocks, no header.
-    'popup' => array(
+    'popup' => [
         'file' => 'columns1.php',
-        'regions' => array(),
-        'options' => array(
+        'regions' => [],
+        'options' => [
             'nofooter' => true,
             'nonavbar' => true,
-        ),
-    ),
+        ],
+    ],
 
     // No blocks and minimal footer - used for legacy frame layouts.
-    'frametop' => array(
+    'frametop' => [
         'file' => 'columns1.php',
-        'regions' => array(),
-        'options' => array(
+        'regions' => [],
+        'options' => [
             'nofooter' => true,
             'nocoursefooter' => true,
-        ),
-    ),
+        ],
+    ],
 
     // Used during upgrade and install, and for the 'This site is undergoing maintenance' message.
     // This must not have any blocks, and it is a good idea if it does not have links to other pages.
-    'maintenance' => array(
+    'maintenance' => [
         'file' => 'maintenance.php',
-        'regions' => array(),
-    ),
+        'regions' => [],
+    ],
 
     // Embedded pages, like iframe/object embedded in moodleform. Needs as much space as possible.
-    'embedded' => array(
+    'embedded' => [
         'file' => 'embedded.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // Should display the content and basic headers only.
-    'print' => array(
+    'print' => [
         'file' => 'columns1.php',
-        'regions' => array(),
-        'options' => array(
+        'regions' => [],
+        'options' => [
             'nofooter' => true,
             'nonavbar' => false,
             'noactivityheader' => true,
-        ),
-    ),
+        ],
+    ],
 
     // The pagelayout used when a redirection is occuring.
-    'redirect' => array(
+    'redirect' => [
         'file' => 'embedded.php',
-        'regions' => array(),
-    ),
+        'regions' => [],
+    ],
 
     // The page layout used for reports.
-    'report' => array(
+    'report' => [
         'file' => 'drawers.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
+    ],
 
     // The pagelayout used for safebrowser and securewindow.
-    'secure' => array(
+    'secure' => [
         'file' => 'secure.php',
-        'regions' => array('side-pre'),
+        'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
-    ),
-);
+    ],
+];
